@@ -104,8 +104,11 @@
 				<artifactId>maven-compiler-plugin</artifactId>
 				<version>2.4</version>
 				<configuration>
-					<source>1.5</source>
-					<target>1.5</target>
+					<source>8</source>
+					<target>8</target>
+					<excludes>
+						<exclude>**/OSXAdapterOld.java</exclude>
+					</excludes>
 				</configuration>
 			</plugin>
 			<plugin>

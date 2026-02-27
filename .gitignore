@@ -1,0 +1,28 @@
+# Maven build output
+target/
+
+# Maven wrapper logs
+.mvn/
+
+# Eclipse project files
+.classpath
+.project
+.settings/
+*.launch
+
+# IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+
+# NetBeans
+nbactions.xml
+nb-configuration.xml
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Log files
+*.log
