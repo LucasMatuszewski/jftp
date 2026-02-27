@@ -26,6 +26,9 @@ import java.util.TreeMap;
 import javax.swing.UIManager;
 import javax.swing.filechooser.FileSystemView;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.myjavaworld.ftp.FTPConstants;
 import com.myjavaworld.util.SystemUtil;
 
@@ -37,6 +40,8 @@ import com.myjavaworld.util.SystemUtil;
  */
 public class JFTPPreferences implements Serializable {
 
+	private static final Logger logger = LoggerFactory
+			.getLogger(JFTPPreferences.class);
 	private static final long serialVersionUID = 4316033315068041786L;
 	private static final String DEFAULT_SERVER_CERTIFICATE_STORE = JFTP.DATA_HOME
 			+ File.separator + "serverCertificates.jks";
@@ -148,6 +153,8 @@ public class JFTPPreferences implements Serializable {
 		dataChannelUnencrypted = Boolean.FALSE;
 
 		checkForUpdates = Boolean.TRUE;
+		logger.debug("JFTPPreferences constructed with defaults: locale={}, laf={}, theme={}",
+				locale, laf, theme);
 	}
 
 	public void setLocale(Locale locale) {

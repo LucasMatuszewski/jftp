@@ -25,6 +25,9 @@ import java.util.zip.ZipOutputStream;
 
 import javax.swing.event.EventListenerList;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.myjavaworld.jftp.LocalFile;
 import com.myjavaworld.util.Filter;
 import com.myjavaworld.util.ProgressEvent;
@@ -36,6 +39,8 @@ import com.myjavaworld.util.ProgressListener;
  * @author Sai Pullabhotla
  */
 public class Zip {
+
+	private static final Logger logger = LoggerFactory.getLogger(Zip.class);
 
 	/**
 	 * target ZIP file.
@@ -157,6 +162,7 @@ public class Zip {
 	 *             propogated.
 	 */
 	public void open() throws IOException {
+		logger.info("Opening ZIP archive for writing: {}", file);
 		zout = new ZipOutputStream(new FileOutputStream(file));
 	}
 
@@ -172,6 +178,7 @@ public class Zip {
 	public void close() throws IOException {
 		if (zout != null) {
 			zout.close();
+			logger.info("ZIP archive closed: {}", file);
 		}
 		zout = null;
 	}
@@ -187,6 +194,7 @@ public class Zip {
 			throw new IllegalStateException(
 					"Zip File was never opened or is already closed. ");
 		}
+		logger.debug("Adding entry: {}", file);
 		// Let's not try to add the file that we are creating to itself.
 		if (file.equals(this.file)) {
 			return;

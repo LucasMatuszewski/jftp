@@ -27,6 +27,9 @@ import java.util.zip.ZipFile;
 
 import javax.swing.event.EventListenerList;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.myjavaworld.util.ProgressEvent;
 import com.myjavaworld.util.ProgressListener;
 
@@ -34,6 +37,8 @@ import com.myjavaworld.util.ProgressListener;
  * @author Sai Pullabhotla
  */
 public class Unzip {
+
+	private static final Logger logger = LoggerFactory.getLogger(Unzip.class);
 
 	/**
 	 * Zip file to unzip
@@ -120,6 +125,7 @@ public class Unzip {
 		if (zipFile != null) {
 			throw new IllegalStateException("ZipFile is already open");
 		}
+		logger.info("Opening ZIP archive for extraction: {}", file);
 		zipFile = new ZipFile(file);
 	}
 
@@ -129,12 +135,14 @@ public class Unzip {
 					"ZipFile is not open or is already closed");
 		}
 		zipFile.close();
+		logger.info("ZIP archive extraction complete: {}", file);
 	}
 
 	public void unzip() throws IOException {
 		if (zipFile == null) {
 			throw new IllegalStateException("ZipFile is not open");
 		}
+		logger.info("Starting extraction to {}", targetDirectory);
 		Enumeration entries = zipFile.entries();
 		while (entries.hasMoreElements()) {
 			ZipEntry entry = (ZipEntry) entries.nextElement();

@@ -45,6 +45,9 @@ import javax.swing.event.ChangeListener;
 import com.myjavaworld.ftp.FTPClient;
 import com.myjavaworld.ftp.FTPConstants;
 import com.myjavaworld.ftp.RemoteFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.myjavaworld.gui.GUIUtil;
 import com.myjavaworld.gui.LicenseAgreementDlg;
 import com.myjavaworld.gui.MFrame;
@@ -62,6 +65,7 @@ import com.myjavaworld.util.ResourceLoader;
 public class JFTP extends MFrame implements WindowListener, ActionListener,
 		ChangeListener {
 
+	private static final Logger logger = LoggerFactory.getLogger(JFTP.class);
 	private static ResourceBundle resources = null;
 	public static final File USER_HOME = new File(
 			System.getProperty("user.home"));
@@ -103,9 +107,10 @@ public class JFTP extends MFrame implements WindowListener, ActionListener,
 			prefs = loadPreferences();
 			transferTypes = prefs.getTransferTypes();
 			JFTPUtil.updateProxySettings();
+			logger.info("Preferences loaded successfully");
+			DataStructureLogger.logPreferences(prefs, "static init load");
 		} catch (IOException exp) {
-			System.err
-					.println("Failed to load the preferences. Using Defaults. ");
+			logger.error("Failed to load preferences, using defaults", exp);
 		}
 	}
 	private JFTPToolBar toolBar = null;
@@ -150,6 +155,7 @@ public class JFTP extends MFrame implements WindowListener, ActionListener,
 		String title = resources.getString("text.notConnected");
 		tabs.addTab(title, session);
 		tabs.setSelectedComponent(session);
+		logger.info("New FTP session created (tab count={})", tabs.getTabCount());
 	}
 
 	public void windowOpened(WindowEvent evt) {
@@ -188,6 +194,7 @@ public class JFTP extends MFrame implements WindowListener, ActionListener,
 	public void closeSession() {
 		FTPSession session = (FTPSession) tabs.getSelectedComponent();
 		if (session != null) {
+			logger.info("Closing FTP session");
 			session.closeSession();
 			tabs.remove(session);
 		}
@@ -197,6 +204,7 @@ public class JFTP extends MFrame implements WindowListener, ActionListener,
 	 * Closes JFTP
 	 */
 	public void exit() {
+		logger.info("JFTP exiting, closing {} sessions", tabs.getTabCount());
 		int sessionCount = tabs.getTabCount();
 		for (int i = 0; i < sessionCount; i++) {
 			FTPSession session = (FTPSession) tabs.getComponentAt(i);
@@ -206,8 +214,9 @@ public class JFTP extends MFrame implements WindowListener, ActionListener,
 		prefs.setWindowBounds(windowBounds);
 		try {
 			savePreferences(prefs);
+			logger.info("Preferences saved on exit");
 		} catch (Exception exp) {
-			// Ignore this.
+			logger.error("Failed to save preferences on exit", exp);
 		}
 		dispose();
 		System.gc();
@@ -511,12 +520,15 @@ public class JFTP extends MFrame implements WindowListener, ActionListener,
 	 */
 	public static synchronized void savePreferences(JFTPPreferences prefs)
 			throws IOException {
+		logger.info("Saving preferences to {}", DATA_HOME);
+		DataStructureLogger.logPreferences(prefs, "before save");
 		ObjectOutputStream out = null;
 		try {
 			File prefsFile = new File(DATA_HOME, "preferences.ser");
 			out = new ObjectOutputStream(new FileOutputStream(prefsFile));
 			out.writeObject(prefs);
 			transferTypes = prefs.getTransferTypes();
+			logger.info("Preferences saved successfully");
 		} finally {
 			if (out != null) {
 				out.close();
@@ -534,6 +546,7 @@ public class JFTP extends MFrame implements WindowListener, ActionListener,
 	 */
 	public static synchronized JFTPPreferences loadPreferences()
 			throws IOException {
+		logger.info("Loading preferences from {}", DATA_HOME);
 		FileInputStream fin = null;
 		ObjectInputStream in = null;
 		JFTPPreferences prefs = new JFTPPreferences();
@@ -541,9 +554,11 @@ public class JFTP extends MFrame implements WindowListener, ActionListener,
 		try {
 			if (!DATA_HOME.exists()) {
 				DATA_HOME.mkdirs();
+				logger.info("Created data directory: {}", DATA_HOME);
 			}
 			File prefsFile = new File(DATA_HOME, "preferences.ser");
 			if (!prefsFile.exists()) {
+				logger.info("Preferences file not found, creating with defaults");
 				prefsFile.createNewFile();
 				savePreferences(new JFTPPreferences());
 			}
@@ -552,8 +567,11 @@ public class JFTP extends MFrame implements WindowListener, ActionListener,
 			if (fin.available() != 0) {
 				try {
 					prefs = (JFTPPreferences) in.readObject();
+					logger.info("Preferences deserialized successfully");
 				} catch (ClassNotFoundException exp) {
+					logger.warn("ClassNotFoundException during preferences load", exp);
 				} catch (ClassCastException exp) {
+					logger.warn("ClassCastException during preferences load", exp);
 				}
 			}
 		} finally {
@@ -563,6 +581,7 @@ public class JFTP extends MFrame implements WindowListener, ActionListener,
 			if (fin != null) {
 				fin.close();
 			}
+			DataStructureLogger.logPreferences(prefs, "after load");
 			return prefs;
 		}
 	}

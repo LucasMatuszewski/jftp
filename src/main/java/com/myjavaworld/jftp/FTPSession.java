@@ -46,6 +46,9 @@ import com.myjavaworld.ftp.FTPException;
 import com.myjavaworld.ftp.FTPUtil;
 import com.myjavaworld.ftp.ListParser;
 import com.myjavaworld.ftp.RemoteFile;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.myjavaworld.gui.GUIUtil;
 import com.myjavaworld.gui.MScrollPane;
 import com.myjavaworld.gui.SwingWorker;
@@ -71,6 +74,8 @@ public class FTPSession extends SessionPanel implements FTPConnectionListener,
 		ControlConnectionListener, DataConnectionListener, ActionListener,
 		FileChangeListener, ProgressListener, ZipListener {
 
+	private static final Logger logger = LoggerFactory
+			.getLogger(FTPSession.class);
 	private static final ResourceBundle resources = ResourceLoader
 			.getBundle("com.myjavaworld.jftp.FTPSession");
 	private LocalPane localPane = null;
@@ -313,6 +318,7 @@ public class FTPSession extends SessionPanel implements FTPConnectionListener,
 	}
 
 	public void closeSession() {
+		logger.info("Closing session {}", id);
 		if (client != null && client.isConnected()) {
 			try {
 				client.disconnect();
@@ -605,6 +611,10 @@ public class FTPSession extends SessionPanel implements FTPConnectionListener,
 			disconnect();
 		}
 		this.remoteHost = remoteHost;
+		logger.info("Connecting to {}:{} (ssl={}, passive={})",
+				remoteHost.getHostName(), remoteHost.getPort(),
+				remoteHost.getSSLUsage(), remoteHost.isPassive());
+		DataStructureLogger.logRemoteHost(remoteHost, "connect");
 		Object args = new Object[] {
 				remoteHost.getHostName(),
 				(remoteHost.getSSLUsage() == FTPConstants.USE_IMPLICIT_SSL ? new Integer(
@@ -650,7 +660,11 @@ public class FTPSession extends SessionPanel implements FTPConnectionListener,
 						client.login(remoteHost.getUser(),
 								remoteHost.getPassword(),
 								remoteHost.getAccount());
+						logger.info("Connected and logged in to {}:{}",
+								remoteHost.getHostName(), port);
 					} catch (FTPException exp) {
+						logger.error("FTP connection failed to {}",
+								remoteHost.getHostName(), exp);
 						ftpException(exp);
 						client.disconnect();
 						client = null;
@@ -712,6 +726,8 @@ public class FTPSession extends SessionPanel implements FTPConnectionListener,
 		if (selectedFiles == null || selectedFiles.length == 0) {
 			return;
 		}
+		logger.info("Starting download of {} files to {}",
+				selectedFiles.length, lwd);
 		abort = false;
 		setBusy(true);
 		new SwingWorker() {
@@ -836,6 +852,7 @@ public class FTPSession extends SessionPanel implements FTPConnectionListener,
 		if (!isConnected()) {
 			return;
 		}
+		logger.info("Starting upload to remote directory {}", rwd);
 		final LocalFile[] selectedFiles = localPane.getSelectedFiles();
 		if (selectedFiles == null || selectedFiles.length == 0) {
 			return;
@@ -1496,6 +1513,8 @@ public class FTPSession extends SessionPanel implements FTPConnectionListener,
 		if (client == null || !client.isConnected()) {
 			return;
 		}
+		logger.info("Disconnecting from {}",
+				remoteHost != null ? remoteHost.getHostName() : "unknown");
 		setBusy(true);
 		new SwingWorker() {
 
@@ -1503,11 +1522,15 @@ public class FTPSession extends SessionPanel implements FTPConnectionListener,
 			public Object construct() {
 				try {
 					client.disconnect();
+					logger.info("Disconnected successfully");
 				} catch (FTPException exp) {
+					logger.error("Error during disconnect", exp);
 					ftpException(exp);
 				} catch (ConnectionException exp) {
+					logger.error("Connection error during disconnect", exp);
 					connectionException(exp);
 				} catch (Exception exp) {
+					logger.error("Unexpected error during disconnect", exp);
 					statusWindow.addError("<ERROR> " + exp);
 					exp.printStackTrace();
 				} finally {

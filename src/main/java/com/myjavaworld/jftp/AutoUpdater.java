@@ -21,6 +21,9 @@ import java.text.MessageFormat;
 import java.util.Properties;
 import java.util.ResourceBundle;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.myjavaworld.gui.GUIUtil;
 import com.myjavaworld.util.ResourceLoader;
 
@@ -30,6 +33,8 @@ import com.myjavaworld.util.ResourceLoader;
  */
 public class AutoUpdater extends Thread {
 
+	private static final Logger logger = LoggerFactory
+			.getLogger(AutoUpdater.class);
 	private static final String KEY_LATEST_VERSION = "latestVersion";
 	private static final String KEY_INFO_URL = "infoURL";
 	private static final String CHECK_URL = "http://www.jMethods.com/software/jftp/update.properties";
@@ -47,6 +52,7 @@ public class AutoUpdater extends Thread {
 
 	@Override
 	public void run() {
+		logger.info("Update check started (delay={})", delay);
 		if (delay) {
 			try {
 				Thread.sleep(15000);
@@ -61,6 +67,7 @@ public class AutoUpdater extends Thread {
 				String latestVersion = props.getProperty(KEY_LATEST_VERSION);
 				String currentVersion = JFTPConstants.PRODUCT_VERSION;
 				String infoURL = props.getProperty(KEY_INFO_URL);
+				logger.info("Update check result: current={}, latest={}", currentVersion, latestVersion);
 				if (latestVersion != null && latestVersion.trim().length() > 0) {
 					final ResourceBundle resources = ResourceLoader
 							.getBundle("com.myjavaworld.jftp.AutoUpdater");
@@ -82,7 +89,7 @@ public class AutoUpdater extends Thread {
 				}
 				return;
 			} catch (Exception exp) {
-				exp.printStackTrace();
+				logger.warn("Update check failed, will retry in 5 minutes", exp);
 				try {
 					Thread.sleep(5 * 60 * 1000);
 				} catch (InterruptedException exp1) {

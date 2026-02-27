@@ -19,6 +19,9 @@ import java.util.Locale;
 import java.util.MissingResourceException;
 import java.util.ResourceBundle;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * An utility class used to load resources.
  * 
@@ -27,6 +30,9 @@ import java.util.ResourceBundle;
  * 
  */
 public class ResourceLoader {
+
+	private static final Logger logger = LoggerFactory
+			.getLogger(ResourceLoader.class);
 
 	public static ResourceBundle getBundle(String baseName) {
 		return getBundle(baseName, Locale.getDefault());
@@ -54,6 +60,7 @@ public class ResourceLoader {
 	}
 
 	private static void fireResourceNotFound(String baseName, Locale locale) {
+		logger.error("Resource {} not found for locale {}", baseName, locale);
 		System.err.println("Resource " + baseName + " Not Found for Locale "
 				+ locale + ". ");
 		System.exit(1);

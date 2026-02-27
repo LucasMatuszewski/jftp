@@ -23,6 +23,9 @@ import java.security.KeyStoreException;
 import java.security.cert.Certificate;
 import java.util.Enumeration;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.myjavaworld.jftp.JFTP;
 
 /**
@@ -33,19 +36,24 @@ import com.myjavaworld.jftp.JFTP;
  */
 public class KeyStoreManager {
 
+	private static final Logger logger = LoggerFactory
+			.getLogger(KeyStoreManager.class);
 	private static final String ALIAS_PREFIX = "JFTP";
 	private static KeyStore serverCertificateStore = null;
 	private static KeyStore clientCertificateStore = null;
 	private static boolean inited = false;
 
 	private static synchronized void init() throws KeyStoreException {
+		logger.info("Initializing KeyStoreManager");
 		File file = new File(JFTP.prefs.getServerCertificateStore());
 		char[] password = JFTP.prefs.getServerCertificateStorePassword();
 		serverCertificateStore = getKeyStore(file, password);
+		logger.info("Server certificate store loaded from {}", file);
 
 		file = new File(JFTP.prefs.getClientCertificateStore());
 		password = JFTP.prefs.getClientCertificateStorePassword();
 		clientCertificateStore = getKeyStore(file, password);
+		logger.info("Client certificate store loaded from {}", file);
 
 		inited = true;
 	}
@@ -93,6 +101,7 @@ public class KeyStoreManager {
 		if (!inited) {
 			init();
 		}
+		logger.info("Adding server certificate chain (length={})", chain != null ? chain.length : 0);
 		addCertificate(serverCertificateStore, chain);
 		saveServerCertificateStore();
 	}
@@ -119,6 +128,7 @@ public class KeyStoreManager {
 		if (!inited) {
 			init();
 		}
+		logger.info("Deleting server certificate with alias={}", alias);
 		deleteCertificate(serverCertificateStore, alias);
 		saveServerCertificateStore();
 	}

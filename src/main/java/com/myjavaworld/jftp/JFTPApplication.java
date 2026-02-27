@@ -19,6 +19,9 @@ import java.util.Locale;
 
 import javax.swing.UIManager;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.myjavaworld.util.SystemUtil;
 
 /**
@@ -27,19 +30,31 @@ import com.myjavaworld.util.SystemUtil;
  */
 public class JFTPApplication {
 
+	private static final Logger logger = LoggerFactory
+			.getLogger(JFTPApplication.class);
 	private JFTP jftp = null;
 
 	public JFTPApplication() {
-		if (SystemUtil.isMac()) {
+		logger.info("JFTP application starting");
+		boolean isMac = SystemUtil.isMac();
+		logger.info("OS detection: isMac={}, os.name={}",
+				isMac, System.getProperty("os.name"));
+		if (isMac) {
 			System.setProperty("apple.laf.useScreenMenuBar", "true");
 			System.setProperty(
 					"com.apple.mrj.application.apple.menu.about.name", "JFTP");
 			registerForMacOSXEvents();
+			logger.info("Registered Mac OS X event handlers");
 		}
-		Locale.setDefault(JFTP.prefs.getLocale());
+		Locale locale = JFTP.prefs.getLocale();
+		Locale.setDefault(locale);
+		logger.info("Locale set to {}", locale);
+		String lafClassName = JFTP.prefs.getLookAndFeelClassName();
 		try {
-			UIManager.setLookAndFeel(JFTP.prefs.getLookAndFeelClassName());
+			UIManager.setLookAndFeel(lafClassName);
+			logger.info("Look and Feel set to {}", lafClassName);
 		} catch (Exception exp) {
+			logger.warn("Failed to set Look and Feel: {}", lafClassName, exp);
 		}
 
 		// SplashWindow splash = new
@@ -53,6 +68,7 @@ public class JFTPApplication {
 		//
 		// splash.setVisible(false);
 		jftp = new JFTP();
+		logger.info("JFTP main window created");
 
 		if (SystemUtil.isMac()) {
 			OSXAdapter.enableFullScreenMode(jftp);
@@ -60,6 +76,7 @@ public class JFTPApplication {
 
 		jftp.setVisible(true);
 		jftp.newSession();
+		logger.info("JFTP application startup complete");
 	}
 
 	public static void main(String args[]) {

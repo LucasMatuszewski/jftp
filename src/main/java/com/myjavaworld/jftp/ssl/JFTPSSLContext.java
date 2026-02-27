@@ -24,6 +24,9 @@ import javax.net.ssl.KeyManager;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.TrustManager;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.myjavaworld.jftp.JFTP;
 
 /**
@@ -34,13 +37,18 @@ import com.myjavaworld.jftp.JFTP;
  */
 public class JFTPSSLContext {
 
+	private static final Logger logger = LoggerFactory
+			.getLogger(JFTPSSLContext.class);
+
 	public static SSLContext getSSLContext(JFTP jftp, String hostName)
 			throws KeyManagementException, KeyStoreException,
 			NoSuchAlgorithmException, UnrecoverableKeyException {
+		logger.info("Creating SSL context for host={}", hostName);
 		SSLContext ctx = SSLContext.getInstance("SSL");
 		ctx.init(new KeyManager[] { new JFTPKeyManager() },
 				new TrustManager[] { new JFTPTrustManager(jftp, hostName) },
 				null);
+		logger.info("SSL context created successfully for host={}", hostName);
 		return ctx;
 	}
 }

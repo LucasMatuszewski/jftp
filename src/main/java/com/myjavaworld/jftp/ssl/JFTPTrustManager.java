@@ -26,6 +26,9 @@ import java.util.Arrays;
 import javax.net.ssl.TrustManagerFactory;
 import javax.net.ssl.X509TrustManager;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import com.myjavaworld.jftp.JFTP;
 
 /**
@@ -36,6 +39,8 @@ import com.myjavaworld.jftp.JFTP;
  */
 public class JFTPTrustManager implements X509TrustManager {
 
+	private static final Logger logger = LoggerFactory
+			.getLogger(JFTPTrustManager.class);
 	private JFTP jftp = null;
 	private String hostName = null;
 	private X509TrustManager tm = null;
@@ -85,15 +90,22 @@ public class JFTPTrustManager implements X509TrustManager {
 		boolean validDate = isValidDate(chain);
 		boolean validHost = isValidHost(chain);
 		boolean trusted = isTrusted(chain);
+		logger.info("Certificate validation for {}: validDate={}, validHost={}, trusted={}",
+				hostName, validDate, validHost, trusted);
 
 		if (!validDate || !validHost || !trusted) {
+			logger.warn("Certificate validation failed for {}, showing security warning dialog",
+					hostName);
 			int userOption = SecurityWarningDlg.showDialog(jftp, chain,
 					validDate, validHost, trusted);
 			if (userOption != SecurityWarningDlg.YES_OPTION) {
+				logger.warn("User rejected certificate for {}", hostName);
 				throw new CertificateException("No trusted certificate found. ");
 			}
+			logger.info("User accepted certificate for {}", hostName);
 			this.chain = chain;
 		} else {
+			logger.info("Certificate trusted for {}", hostName);
 			this.chain = chain;
 		}
 	}
