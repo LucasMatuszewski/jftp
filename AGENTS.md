@@ -29,3 +29,8 @@ The project is undergoing modernization. **You MUST update these instructions an
 - `src/main/java/com/myjavaworld/gui`: Custom Swing components.
 - `src/main/java/com/myjavaworld/util`: Common utility classes.
 - `src/main/java/com/myjavaworld/zip`: Zip/Unzip logic.
+
+## 📚 Documentation
+- `docs/structure.md`: Project file and folder overview.
+- `docs/flows.md`: Data and user flow diagrams.
+
